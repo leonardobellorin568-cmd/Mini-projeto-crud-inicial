@@ -1,48 +1,44 @@
 import express, { json } from "express";
 import { connect, sequelize } from "./database/sqlConnection.js";
-import categoryRouter from "./routes/categoryRouter.js";
-import courseRouter from "./routes/courseRoutes.js";
-import Course from "./models/Course.js";
-
-import 'dotenv/config'
-import Category from "./models/Category.js";
+import taskRouter from "./routes/taskRoutes.js";
+import Task from "./models/Task.js";
+import 'dotenv/config';
 
 const PORT = process.env.PORT || 3000;
 const app = express();
 
 app.use(json());
-app.use('/tasks', taskRouter)
 
+// Tus rutas principales
+app.use('/tasks', taskRouter);
+
+// Ruta para resetear/sincronizar el banco de datos (Útil para pruebas)
 app.get("/sync", async (req, res) => {
-  try {
-    await sequelize.sync({ force: true });
+try {
+// force: true borra las tablas y las recrea. Úsalo solo en desarrollo.
+await sequelize.sync({ force: true });
 
-    const cat = await Category.create({
-    name: "roupas",
-    description: "roupas, roupas"
+// Creamos una tarea de ejemplo con los campos CORRECTOS
+await Task.create({
+title: "Estudar Sequelize",
+description: "Finalizar o mini-projeto de Tasks",
+completed: false
 });
 
-await  Course.create({
-  name: "blusa esteril",
-  price: 850,
-  categoryId: cat.id 
+res.json({
+success: true,
+message: "Banco sincronizado e dados de teste criados!"
 });
-
-res.json({ message: "Banco sincronizado e dados criados!" });
 } catch (err) {
-  console.log(err);
-  res.status(500).json({ error: "erro ao sincronizar" })
+console.error(err);
+res.status(500).json({
+success: false,
+message: "Erro ao sincronizar: " + err.message
+});
 }
 });
 
-app.get("/categories", async (req, res) => {
-  const categories = await Category.findAll({
-    include: "courses" });
-    res.json(categories);
-});
-
-
 app.listen(PORT, () => {
-  connect();
-  console.log(`Servidor rodando no link http://localhost:${PORT}`);
+connect();
+console.log(` Servidor rodando no link http://localhost:${PORT}`);
 });
