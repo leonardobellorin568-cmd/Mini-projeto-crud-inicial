@@ -11,8 +11,7 @@ const PORT = process.env.PORT || 3000;
 const app = express();
 
 app.use(json());
-app.use('/categories', categoryRouter)
-app.use('/courses', courseRouter)
+app.use('/tasks', taskRouter)
 
 app.get("/sync", async (req, res) => {
   try {
